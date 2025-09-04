@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>نظام التقارير</title>
+
+  <style>
+    @font-face {
+      font-family: "HelveticaNeueW23";
+      src: url("fonts/HelveticaNeueW23-Regular.ttf") format("truetype");
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "HelveticaNeueW23", sans-serif;
+      background: linear-gradient(to bottom, #d4af37, #c0c0c0); /* ذهبي إلى فضي */
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* لإظهار المحتوى فوق خلفية الأمواج */
+    body > * {
+      position: relative;
+      z-index: 1;
+    }
+
+    /* خلفية SVG على شكل أمواج */
+    body::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 200%;
+      height: 200%;
+      background: url('data:image/svg+xml;utf8,<svg width="100%" height="100%" viewBox="0 0 1440 320" xmlns="http://www.w3.org/2000/svg"><path fill="%23ffffff55" fill-opacity="1" d="M0,96L60,112C120,128,240,160,360,165.3C480,171,600,149,720,160C840,171,960,213,1080,208C1200,203,1320,149,1380,122.7L1440,96L1440,0L1380,0C1320,0,1200,0,1080,0C960,0,840,0,720,0C600,0,480,0,360,0C240,0,120,0,60,0L0,0Z"/></svg>');
+      background-size: cover;
+      background-repeat: no-repeat;
+      z-index: 0;
+      opacity: 0.3;
+      transform: scale(1.2);
+    }
+
+    header {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      width: 100%;
+      padding: 10px 20px;
+      color: white;
+      background: linear-gradient(270deg, #0a3d62, #3c6382, #38ada9);
+      background-size: 600% 600%;
+      animation: gradientBG 12s ease infinite;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+    }
+
+    header img {
+      max-height: 50px;
+      width: auto;
+    }
+
+    @keyframes gradientBG {
+      0% { background-position: 0% 50% }
+      50% { background-position: 100% 50% }
+      100% { background-position: 0% 50% }
+    }
+
+    nav {
+      display: flex;
+      flex-direction: column;
+      padding: 10px;
+      gap: 8px;
+      width: 100%;
+    }
+
+    nav .tab {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.25);
+      color: white;
+      text-align: center;
+      padding: 14px;
+      font-size: 18px;
+      transition: transform 0.3s;
+    }
+
+    nav .tab:hover { transform: translateY(-2px); }
+
+    .tab1 { background: linear-gradient(270deg, #2c3e50, #34495e); background-size: 600% 600%; animation: gradient1 12s ease infinite; }
+    .tab2 { background: linear-gradient(270deg, #1f618d, #2980b9); background-size: 600% 600%; animation: gradient2 14s ease infinite; }
+    .tab3 { background: linear-gradient(270deg, #117864, #16a085); background-size: 600% 600%; animation: gradient3 16s ease infinite; }
+    .tab4 { background: linear-gradient(270deg, #873600, #d35400); background-size: 600% 600%; animation: gradient4 18s ease infinite; }
+
+    @keyframes gradient1 { 0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%} }
+    @keyframes gradient2 { 0%{background-position:100% 50%}50%{background-position:0% 50%}100%{background-position:100% 50%} }
+    @keyframes gradient3 { 0%{background-position:50% 0%}50%{background-position:50% 100%}100%{background-position:50% 0%} }
+    @keyframes gradient4 { 0%{background-position:0% 0%}50%{background-position:100% 100%}100%{background-position:0% 0%} }
+
+    .report-types {
+      display: flex;
+      justify-content: center;
+      margin-top: 6px;
+      gap: 12px;
+      font-size: 14px;
+      color: #f0f0f0;
+      flex-wrap: wrap;
+    }
+
+    .usage-warning {
+      text-align: center;
+      color: red;
+      font-weight: bold;
+      margin-top: 6px;
+      font-size: 16px;
+    }
+
+    footer {
+      width: 100%;
+      text-align: center;
+      padding: 8px;
+      color: white;
+      font-size: 14px;
+      background: linear-gradient(270deg, #0a3d62, #3c6382, #38ada9);
+      background-size: 600% 600%;
+      animation: gradientBG 12s ease infinite;
+      margin-top: auto;
+    }
+
+    @media (max-width: 768px) {
+      header { flex-direction: column; text-align: center; padding:8px; }
+      header img { max-height: 45px; }
+      nav { padding: 6px; gap: 6px; }
+      nav .tab { font-size: 16px; padding: 12px; }
+      .report-types { flex-direction: row; gap: 6px; font-size: 12px; justify-content: center; }
+    }
+  </style>
+
+  <link rel="icon" href="https://a.top4top.io/p_3530c738a1.png" type="image/png">
+  <link rel="apple-touch-icon" href="https://a.top4top.io/p_3530c738a1.png">
+  <link rel="manifest" href="manifest.json">
+</head>
+
+<body>
+
+  <header>
+    <img src="https://c.top4top.io/p_353083rj21.png" alt="شعار الوزارة">
+  </header>
+
+  <nav>
+    <div class="tab tab1">
+      📊 <a href="https://defullah2010-svg.github.io/R2/" target="_blank" style="color:white; text-decoration:none;">برنامج التقارير</a>
+      <div class="report-types">
+        <span>اليومي</span>
+        <span>الأسبوعي</span>
+        <span>الشهري</span>
+      </div>
+    </div>
+
+    <div class="tab tab2">
+      🎯 <a href="https://defullah2010-svg.github.io/A2/" target="_blank" style="color:white; text-decoration:none;">برامج النشاط الطلابي</a>
+    </div>
+
+    <div class="tab tab3">
+      📞 <a href="https://defullah2010-svg.github.io/L2/" target="_blank" style="color:white; text-decoration:none;">برنامج التواصل مع ولي أمر الطالب</a>
+    </div>
+
+    <div class="tab tab4">
+      📄 <a href="https://defullah2010-svg.github.io/cash/" target="_blank" style="color:white; text-decoration:none;">اتفاقية الاستخدام</a>
+    </div>
+
+    <div class="usage-warning">
+      ⬆️<br><br><span>الرجاء قراءة اتفاقية الاستخدام</span>
+    </div>
+  </nav>
+
+  <footer>
+    تصميم : أ.ضيف الله الطويرقي  0543559220
+  </footer>
+
+  <script>
+    function isInStandaloneMode() {
+      return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+    }
+
+    function isMobile() {
+      return /Mobi|Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+    }
+
+    if (!isInStandaloneMode()) {
+      let deferredPrompt;
+
+      const overlay = document.createElement('div');
+      overlay.style.position = 'fixed';
+      overlay.style.top = 0;
+      overlay.style.left = 0;
+      overlay.style.width = '100%';
+      overlay.style.height = '100%';
+      overlay.style.background = 'rgba(0,0,0,0.5)';
+      overlay.style.zIndex = 9999;
+      overlay.style.display = 'flex';
+      overlay.style.alignItems = 'center';
+      overlay.style.justifyContent = 'center';
+
+      const messageDiv = document.createElement('div');
+      messageDiv.style.background = '#222';
+      messageDiv.style.color = 'white';
+      messageDiv.style.padding = '20px';
+      messageDiv.style.borderRadius = '12px';
+      messageDiv.style.textAlign = 'center';
+      messageDiv.style.maxWidth = '90%';
+      messageDiv.style.display = 'flex';
+      messageDiv.style.flexDirection = 'column';
+      messageDiv.style.gap = '10px';
+
+      messageDiv.innerHTML = `
+        <span>⚡ لتثبيت التطبيق على شاشتك الرئيسية:</span>
+        <div id="installButtons" style="display:flex; gap:8px; justify-content:center; flex-wrap: wrap;"></div>
+      `;
+
+      if (!isMobile()) {
+        const closeBtn = document.createElement('button');
+        closeBtn.textContent = "❌ إغلاق الرسالة نهائيًا";
+        closeBtn.style.padding = "6px 12px";
+        closeBtn.style.border = "none";
+        closeBtn.style.borderRadius = "8px";
+        closeBtn.style.cursor = "pointer";
+        closeBtn.style.background = "#c0392b";
+        closeBtn.style.color = "white";
+        closeBtn.onclick = () => {
+          overlay.remove();
+          localStorage.setItem("hideInstallPrompt", "true");
+        };
+        messageDiv.appendChild(closeBtn);
+      }
+
+      overlay.appendChild(messageDiv);
+
+      if (localStorage.getItem("hideInstallPrompt") !== "true") {
+        document.body.appendChild(overlay);
+      }
+
+      const installButtons = document.getElementById('installButtons');
+
+      const androidBtn = document.createElement('button');
+      androidBtn.textContent = 'تثبيت على Android';
+      androidBtn.style.padding = '6px 12px';
+      androidBtn.style.border = 'none';
+      androidBtn.style.borderRadius = '8px';
+      androidBtn.style.cursor = 'pointer';
+      androidBtn.style.background = '#2980b9';
+      androidBtn.style.color = 'white';
+      androidBtn.style.display = 'none';
+      installButtons.appendChild(androidBtn);
+
+      const iosBtn = document.createElement('button');
+      iosBtn.textContent = 'تثبيت على iOS';
+      iosBtn.style.padding = '6px 12px';
+      iosBtn.style.border = 'none';
+      iosBtn.style.borderRadius = '8px';
+      iosBtn.style.cursor = 'pointer';
+      iosBtn.style.background = '#f39c12';
+      iosBtn.style.color = 'white';
+      installButtons.appendChild(iosBtn);
+
+      iosBtn.onclick = () => {
+        alert("📱 على iOS: اضغط زر المشاركة ثم اختر 'إضافة إلى الشاشة الرئيسية'.");
+      };
+
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredPrompt = e;
+        androidBtn.style.display = 'inline-block';
+
+        androidBtn.onclick = async () => {
+          deferredPrompt.prompt();
+          deferredPrompt = null;
+          overlay.remove();
+        };
+      });
+    }
+  </script>
+</body>
+</html>
